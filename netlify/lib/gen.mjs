@@ -36,7 +36,7 @@ function L1(r, lang) {
   return {
     title: "Feeding time", skill: "Conditionals", kind: "Predict the output",
     story: `The ${animal} slipped out during feeding time. The zookeeper's tablet runs this code to decide how to coax it back.`,
-    task: "What does this code print?", fmt: `Type the exact line it prints (example: Panda is HAPPY)`,
+    task: "What does this code print?", fmt: `Type the exact line it prints (example: Giraffe is HAPPY)`,
     input: "text", code, answer: out, shown: out,
     check: (a) => flat(a) === out.toUpperCase(),
     nudge: (a) => {
@@ -47,8 +47,8 @@ function L1(r, lang) {
     },
     hints: [
       "Only one branch of an if / else if / else runs: the first one whose condition is true.",
-      `hunger is ${hunger}. Is ${hunger} > 8? If not, is ${hunger} > 4? Then count the letters in "${animal}".`,
-      `The mood is ${mood} after the first if-chain. "${animal}" has ${animal.length} letters, so the "!" rule is ${long ? "true" : "false"}.`,
+      `hunger is ${hunger}. Test each condition from the top and stop at the first one that is true.`,
+      `Now the second if: count the letters in "${animal}" one at a time. Is that more than 5?`,
     ],
   };
 }
@@ -86,7 +86,7 @@ function L2(r, lang) {
     hints: [
       "i grows by 2 each pass, so the loop visits every other index. Index 0 is the first letter.",
       `The loop visits i = ${idx.join(", ")}.`,
-      `Those indexes hold ${idx.map((i) => word[i]).join(", ")}. Each one is added to the ${front ? "FRONT" : "END"} of code.`,
+      `After the first pass, code is "${word[idx[0]]}". On each pass, the new letter goes on the ${front ? "front" : "end"}.`,
     ],
   };
 }
@@ -140,11 +140,12 @@ function L3(r, lang) {
   const b = BUGS[lang][bug];
   const options = shuffle(r, [b.fix, ...shuffle(r, DECOYS[lang]).slice(0, 3)]).map((t, i) => ({ id: "abcd"[i], text: t }));
   const right = options.find((o) => o.text === b.fix).id;
+  const open = pens.filter((p) => p === "open").length;
   const H = {
-    start: ["Think about which pens the loop actually checks.", `Line 4: what is the first value of i? What is the index of the first pen?`, `Line 4 skips index 0, so the first pen ("${pens[0]}") is never checked.`],
-    end: ["Think about the very last pass through the loop.", `Line 4: the last index is ${n - 1}. What happens when i reaches ${n}?`, `Line 4 lets i reach ${n}, one past the end of the ${J(lang) ? "array" : "list"}. That crashes the program.`],
-    index: ["The loop visits every index. Look at which pen the if actually checks.", "Line 5 runs once per pass. Does it look at a different pen each time?", "Line 5 always checks pens[0], the first pen, instead of pens[i]."],
-    reset: ["The loop and the if are fine. Watch what happens to the counter.", "Line 6 runs once per open pen. What is the counter after it runs twice?", "Line 6 sets the counter to 1 every time instead of adding 1."],
+    start: ["Think about which pens the loop actually checks.", "Look at the first value of i. What is the index of the very first pen?", `The first pen is "${pens[0]}". Does the loop ever look at it?`],
+    end: ["Think about the very last pass through the loop.", `The last valid index is ${n - 1}. What is the biggest value i reaches?`, `There is no pens[${n}]. Which pass of the loop tries to use it?`],
+    index: ["The loop visits every index. Look at which pen the if statement checks.", "Does the if look at a different pen on each pass?", "On the second pass, i is 1. Which pen does the if check then?"],
+    reset: ["The loop and the if are fine. Watch what happens to the counter.", "Trace the counter: what should it be after two open pens? What is it?", `${open} pens are open, so that's what should print. Follow the counter to see what prints instead.`],
   }[bug];
   return {
     title: "Open pens", skill: J(lang) ? "Arrays" : "Lists", kind: "Find and fix the bug",
@@ -187,7 +188,7 @@ function L4(r, lang) {
     hints: [
       `${b} holds the index of the ${loud ? "loudest" : "quietest"} animal found so far. When should it change?`,
       `Compare the current animal, ${A}, with the best so far, ${B}.`,
-      `Use ${A}, ${B} and the ${op} operator.`,
+      `Your condition should be true when the current animal is ${loud ? "louder" : "quieter"} than the best one so far.`,
     ],
   };
 }
@@ -254,7 +255,7 @@ function L6(r, lang) {
   return {
     title: "Nap tracker", skill: J(lang) ? "Classes & objects" : "Lists & references", kind: "Predict the output",
     story: `Final gate! The ${n1} and the ${n2} only go home after their naps. The nap tracker shows who's ready.`,
-    task: "What does this code print?", fmt: `Type the line it prints (example: Panda:3 Lemur:2)`,
+    task: "What does this code print?", fmt: `Type the line it prints (example: Giraffe:3 Hippo:2)`,
     input: "text", code, answer: out, shown: out,
     check: (a) => flat(a).replace(/\s*:\s*/g, ":") === out.toUpperCase(),
     nudge: (a) => flat(a).replace(/\s*:\s*/g, ":") === wrongAlias.toUpperCase()
@@ -263,7 +264,7 @@ function L6(r, lang) {
     hints: [
       `The line b = a does not create a new ${J(lang) ? "Animal" : "list"}.`,
       `a and b are two names for ONE ${n1}. Every nap on a OR b adds to it.`,
-      `${n1} starts at ${x} and gets ${ab} naps. ${n2} starts at ${y} and gets ${cc}.`,
+      `${n1} starts with ${x} nap${x === 1 ? "" : "s"}. Count every line that naps a OR b. Then do the same for c, which starts with ${y}.`,
     ],
   };
 }
